@@ -98,8 +98,11 @@ OpenCode Go 自 2026-09-05 起，推理请求必须携带稳定的 `x-opencode-s
 写入依赖后，用 DSH 自带的 node/pnpm 安装（本机不需要系统 npm）：
 
 ```powershell
-$node   = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-$pnpm   = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs'
+# DSH 0.3.0+ 桌面版把运行时放在安装目录；旧版/CLI 仍在 $DSH_HOME\dsh-runtimes
+$runtime = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime'
+if (-not (Test-Path $runtime)) { $runtime = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime' }
+$node   = Join-Path $runtime 'dependencies\node\bin\node.exe'
+$pnpm   = Join-Path $runtime 'dependencies\pnpm\bin\pnpm.mjs'
 $target = Join-Path $env:DSH_HOME 'profiles\desktop'
 & $node $pnpm install --dir $target
 ```
@@ -177,8 +180,10 @@ $target = Join-Path $env:DSH_HOME 'profiles\desktop'
 node scripts/self-test.mjs
 
 # 用 DSH 自带运行时打包（无需系统 node/pnpm）
-$node = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-$pnpm = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs'
+$runtime = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime'
+if (-not (Test-Path $runtime)) { $runtime = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime' }
+$node = Join-Path $runtime 'dependencies\node\bin\node.exe'
+$pnpm = Join-Path $runtime 'dependencies\pnpm\bin\pnpm.mjs'
 & $node $pnpm pack
 ```
 

@@ -105,8 +105,12 @@ Reference it as `file:` in the profile's `dependencies`:
 Then install with DSH's bundled node/pnpm (no system npm required):
 
 ```powershell
-$node   = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-$pnpm   = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs'
+# DSH 0.3.0+ desktop ships its runtime under the app's resources directory.
+# Older/CLI installs keep it under $DSH_HOME\dsh-runtimes.
+$runtime = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime'
+if (-not (Test-Path $runtime)) { $runtime = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime' }
+$node   = Join-Path $runtime 'dependencies\node\bin\node.exe'
+$pnpm   = Join-Path $runtime 'dependencies\pnpm\bin\pnpm.mjs'
 $target = Join-Path $env:DSH_HOME 'profiles\desktop'
 & $node $pnpm install --dir $target
 ```
@@ -190,8 +194,10 @@ activation and names the offending field** — it never falls back silently.
 node scripts/self-test.mjs
 
 # pack with DSH's bundled runtime (no system node/pnpm needed)
-$node = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-$pnpm = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs'
+$runtime = Join-Path $env:LOCALAPPDATA 'Programs\DeepSeek Harness\resources\runtime\primary-runtime'
+if (-not (Test-Path $runtime)) { $runtime = Join-Path $env:DSH_HOME 'dsh-runtimes\dsh-primary-runtime' }
+$node = Join-Path $runtime 'dependencies\node\bin\node.exe'
+$pnpm = Join-Path $runtime 'dependencies\pnpm\bin\pnpm.mjs'
 & $node $pnpm pack
 ```
 
